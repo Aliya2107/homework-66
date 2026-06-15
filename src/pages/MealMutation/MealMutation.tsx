@@ -1,5 +1,5 @@
-import { type ChangeEvent, type FormEvent, useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { type ChangeEvent, type FormEvent, useEffect, useState } from "react";
+import { useNavigate, useParams } from "react-router-dom";
 import axiosApi from "../../axiosApi";
 
 const initialState = {
@@ -9,9 +9,29 @@ const initialState = {
 };
 
 const MealMutation = () => {
-  const [meal, setMeal] = useState(initialState);
-  
+  const { id } = useParams();
   const navigate = useNavigate();
+
+  const [meal, setMeal] = useState(initialState);
+  const [loading, setLoading] = useState(false);
+
+  useEffect(() => {
+    const fetchOneMeal = async () => {
+      if (id) {
+        const response = await axiosApi.get(`/meals/${id}.json`);
+
+        if (response.data) {
+          setMeal({
+            time: response.data.time,
+            description: response.data.description,
+            calories: String(response.data.calories),
+          });
+        }
+      }
+    };
+
+    fetchOneMeal();
+  }, [id]);
 
   const changeMeal = (
     event: ChangeEvent<HTMLInputElement | HTMLSelectElement>
@@ -25,21 +45,28 @@ const MealMutation = () => {
   };
 
   const submitForm = async (event: FormEvent) => {
-  event.preventDefault();
+    event.preventDefault();
 
-  const newMeal = {
-    ...meal,
-    calories: Number(meal.calories),
+    const newMeal = {
+      ...meal,
+      calories: Number(meal.calories),
+    };
+
+    setLoading(true);
+
+    if (id) {
+      await axiosApi.put(`/meals/${id}.json`, newMeal);
+    } else {
+      await axiosApi.post("/meals.json", newMeal);
+      navigate("/");
+    }
+
+    setLoading(false);
   };
-
-  await axiosApi.post('/meals.json', newMeal);
-
-  navigate('/');
-};
 
   return (
     <div className="container mt-4">
-      <h1>Add meal</h1>
+      <h1>{id ? "Edit meal" : "Add meal"}</h1>
 
       <form onSubmit={submitForm}>
         <select
@@ -75,8 +102,8 @@ const MealMutation = () => {
           <span>kcal</span>
         </div>
 
-        <button className="btn btn-primary" type="submit">
-          Save
+        <button className="btn btn-primary" type="submit" disabled={loading}>
+          {loading ? "Saving..." : "Save"}
         </button>
       </form>
     </div>

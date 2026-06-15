@@ -37,6 +37,12 @@ const Meals = () => {
     fetchMeals();
   }, []);
 
+  const deleteMeal = async (id: string) => {
+    await axiosApi.delete(`/meals/${id}.json`);
+
+    await fetchMeals();
+  };
+
   const totalCalories = meals.reduce((sum, meal) => {
     return sum + meal.calories;
   }, 0);
@@ -77,7 +83,12 @@ const Meals = () => {
                     Edit
                   </Link>
 
-                  <button className="btn btn-outline-danger">Delete</button>
+                  <button
+                    className="btn btn-outline-danger"
+                    onClick={() => deleteMeal(meal.id)}
+                  >
+                    Delete
+                  </button>
                 </div>
               </div>
             </div>
