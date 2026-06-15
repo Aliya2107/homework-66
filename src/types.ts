@@ -4,3 +4,9 @@ export interface Meal {
   description: string;
   calories: number;
 }
+
+export interface ApiMeal {
+  time: string;
+  description: string;
+  calories: number;
+}
